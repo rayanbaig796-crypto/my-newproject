@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Personalized Invitation Rendered! - VivaVivah</title>
+  <link rel="stylesheet" href="/index.css">
+  <style>
+    /* success specific icon styling */
+    .success-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 90px;
+      height: 90px;
+      border-radius: 50%;
+      border: 3px solid var(--gold-main);
+      color: var(--gold-light);
+      margin: 1.5rem 0;
+      box-shadow: 0 0 25px rgba(212, 175, 55, 0.2);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <nav class="nav-bar">
+      <a href="/" style="font-size: 1.4rem; font-weight: bold; letter-spacing: 2px;">VivaVivah</a>
+      <div style="display: flex; gap: 1.5rem;">
+        <a href="/">Templates</a>
+        <a href="/upload.html">Admin Portal</a>
+      </div>
+    </nav>
+
+    <main class="success-card glass-panel">
+      <div class="success-badge">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width: 45px; height: 45px;">
+          <polyline points="20 6 9 17 4 12"></polyline>
+        </svg>
+      </div>
+
+      <h1 class="brand-title" style="font-size: 2.2rem; margin-bottom: 0.5rem; text-shadow: 0 0 20px rgba(212, 175, 55, 0.35);">Congratulations!</h1>
+      <p style="font-size: 1.15rem; color: var(--text-light); max-width: 500px;">
+        Your high-definition wedding invitation video has been rendered and is ready for download!
+      </p>
+
+      <div style="background: rgba(212, 175, 55, 0.05); border: 1px dashed var(--gold-main); padding: 1.2rem; border-radius: 6px; width: 100%; max-width: 480px; margin: 1rem 0;">
+        <h4 style="color: var(--gold-light); font-size: 0.95rem; margin-bottom: 0.4rem; text-transform: uppercase; letter-spacing: 1px;">Storage Notice</h4>
+        <p style="font-size: 0.85rem; color: var(--text-muted);">
+          Your generated video file (<code id="file-name-label">loading...</code>) will be stored on our servers for exactly <strong>24 hours</strong> before automatic deletion. Please download it now to save it permanently.
+        </p>
+      </div>
+
+      <div class="success-actions">
+        <!-- Download trigger -->
+        <a id="download-link" href="#" class="btn" download>
+          Download MP4 Video
+        </a>
+
+        <!-- WhatsApp share trigger -->
+        <a id="share-link" href="#" target="_blank" class="btn btn-secondary" style="display: inline-flex; align-items: center; gap: 0.5rem;">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+            <path d="M12.012 2c-5.506 0-9.988 4.482-9.988 9.988 0 1.761.459 3.479 1.332 5.002l-1.354 4.954 5.076-1.332c1.472.802 3.125 1.226 4.814 1.228h.004c5.506 0 9.992-4.482 9.992-9.988 0-2.668-1.039-5.176-2.927-7.064s-4.398-2.928-7.067-2.928zm5.836 14.182c-.24.675-1.224 1.238-1.785 1.319-.53.076-1.218.118-3.486-.818-2.894-1.2-4.717-4.148-4.862-4.341-.144-.192-1.168-1.554-1.168-2.963 0-1.41.737-2.102 1.002-2.39.263-.29.577-.361.769-.361.192 0 .385.002.553.01.173.008.409-.065.642.495.24.577.818 1.996.89 2.14.072.145.12.313.024.505-.096.192-.144.313-.288.481-.144.168-.303.385-.433.517-.145.144-.298.303-.129.593.169.29.749 1.238 1.607 2.002.108.096.223.187.337.272 1.102.978 1.948 1.258 2.237 1.378.29.12.457.102.625-.09.168-.193.722-.843.916-1.13.192-.29.385-.24.65-.145.263.096 1.685.795 1.974.939.29.144.481.216.553.337.072.12.072.699-.168 1.373z"/>
+          </svg>
+          Share on WhatsApp
+        </a>
+      </div>
+
+      <div style="margin-top: 1.5rem;">
+        <a href="/" style="color: var(--gold-light); text-decoration: none; font-size: 0.95rem; font-weight: 500;">
+          &larr; Create Another Invitation
+        </a>
+      </div>
+    </main>
+
+    <footer>
+      <p>&copy; 2026 VivaVivah. All rights reserved.</p>
+    </footer>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const params = new URLSearchParams(window.location.search);
+      const downloadUrl = params.get('url');
+      const fileName = params.get('file');
+
+      if (!downloadUrl || !fileName) {
+        alert('Invalid parameters. Redirecting to home.');
+        window.location.href = '/';
+        return;
+      }
+
+      // Configure elements
+      document.getElementById('file-name-label').textContent = fileName;
+      
+      const dlLink = document.getElementById('download-link');
+      dlLink.href = downloadUrl;
+
+      // Create share text
+      const shareUrl = downloadUrl.startsWith('http')
+        ? downloadUrl
+        : window.location.origin + downloadUrl;
+      const shareText = encodeURIComponent(`We are excited to share our wedding invitation video! You can view and download it here: ${shareUrl}`);
+      
+      const whLink = document.getElementById('share-link');
+      whLink.href = `https://wa.me/?text=${shareText}`;
+    });
+  </script>
+</body>
+</html>

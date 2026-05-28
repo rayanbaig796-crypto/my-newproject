@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Customize Your Wedding Invitation - VivaVivah</title>
+  <meta name="description" content="Personalize your wedding video invitation, preview the changes live, and download the finished MP4 video invitation.">
+  <link rel="stylesheet" href="/index.css">
+</head>
+<body>
+  <div class="container">
+    <nav class="nav-bar">
+      <a href="/" style="font-size: 1.4rem; font-weight: bold; letter-spacing: 2px;">VivaVivah</a>
+      <div style="display: flex; gap: 1.5rem;">
+        <a href="/">Templates</a>
+        <a href="/upload.html">Admin Portal</a>
+      </div>
+    </nav>
+
+    <header style="margin-bottom: 2rem;">
+      <h1 id="template-title" class="brand-title" style="font-size: 2.2rem; margin-bottom: 0.2rem;">Customize Invitation</h1>
+      <p class="brand-subtitle" style="font-size: 0.95rem; letter-spacing: 2px;">Interactive Preview & Customization</p>
+    </header>
+
+    <!-- Main Customize Content Grid -->
+    <main class="customize-layout">
+      <!-- Left side: Live Canvas Video Preview -->
+      <div class="preview-panel">
+        <div class="canvas-container">
+          <span class="preview-badge">Live Preview</span>
+          <canvas id="preview-canvas"></canvas>
+          <video id="preview-video" muted loop playsinline autoplay style="display: none;"></video>
+        </div>
+        <p style="color: var(--text-muted); font-size: 0.85rem; text-align: center; max-width: 320px;">
+          Canvas download disabled. Real-time overlay matches timing and transitions.
+        </p>
+      </div>
+
+      <!-- Right side: Customization Form panel -->
+      <div class="glass-panel" style="display: flex; flex-direction: column; gap: 1.5rem;">
+        <h2 style="font-size: 1.5rem; border-bottom: 1px solid rgba(212, 175, 55, 0.15); padding-bottom: 0.5rem; margin-bottom: 0.5rem;">Invitation Details</h2>
+        
+        <form id="customize-form" class="customize-form" onsubmit="event.preventDefault(); showPaymentModal();">
+          <!-- Dynamic inputs will be inserted here -->
+          <div id="dynamic-inputs-container"></div>
+          
+          <button type="submit" id="submit-btn" class="btn" style="width: 100%; margin-top: 1rem;">
+            Generate High-Res Invitation (Rs 499)
+          </button>
+        </form>
+      </div>
+    </main>
+
+    <!-- Mock Payment Modal Overlay -->
+    <div id="payment-overlay" class="overlay">
+      <div class="modal-box">
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(212, 175, 55, 0.15); padding-bottom: 1rem;">
+          <h3 class="modal-title">Secure Checkout</h3>
+          <span style="cursor: pointer; font-size: 1.5rem; color: var(--text-muted);" onclick="hidePaymentModal()">&times;</span>
+        </div>
+        <p style="color: var(--text-muted);">You are purchasing high-definition rendering of your personalized invitation video with no watermark.</p>
+        
+        <div style="margin: 1rem 0; display: flex; flex-direction: column; gap: 0.5rem;">
+          <div class="modal-price">Rs 499.00</div>
+          <span class="payment-badge">Demo Mode - Safe Payment Gateway</span>
+        </div>
+
+        <button type="button" id="pay-btn" class="btn" onclick="processPayment()" style="width: 100%;">
+          Mock Pay Rs 499
+        </button>
+        <button type="button" class="btn btn-secondary" onclick="hidePaymentModal()" style="width: 100%;">
+          Cancel
+        </button>
+      </div>
+    </div>
+
+    <!-- Render Progress Loading Overlay -->
+    <div id="render-overlay" class="overlay">
+      <div class="spinner"></div>
+      <div class="loading-text" id="render-status">Initializing Render...</div>
+      <div class="loading-progress" id="render-percent">This may take up to 30 seconds.</div>
+    </div>
+
+    <footer>
+      <p>&copy; 2026 VivaVivah. All rights reserved.</p>
+    </footer>
+  </div>
+
+  <script src="/js/preview.js"></script>
+</body>
+</html>
