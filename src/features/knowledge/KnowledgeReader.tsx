@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Pip } from "@/components/character/Pip";
@@ -10,12 +10,46 @@ import { track } from "@/lib/analytics";
 import { KNOWLEDGE } from "@/content/knowledge";
 import type { KnowledgeItem } from "@/types";
 
+const noopSubscribe = () => () => {};
+
 /** Read → takeaway → reflect → act. The action is the point of the page. */
 export function KnowledgeReader({ item }: { item: KnowledgeItem }) {
   const { state, hydrated } = useUserState();
   const [progress, setProgress] = useState(0);
-  const [reflection, setReflection] = useState("");
   const [actionDone, setActionDone] = useState(false);
+
+  // The label below promises this answer is kept on the device, so it is
+  // written straight to localStorage rather than held in volatile state.
+  const reflectionKey = `unrot.reflection.${item.id}`;
+  const [draft, setDraft] = useState<string | null>(null);
+
+  const stored = useSyncExternalStore(
+    noopSubscribe,
+    () => {
+      try {
+        return window.localStorage.getItem(reflectionKey) ?? "";
+      } catch {
+        return "";
+      }
+    },
+    () => "",
+  );
+
+  // The stored value seeds the field; typing takes over from there.
+  const reflection = draft ?? stored;
+
+  const setReflection = useCallback(
+    (value: string) => {
+      setDraft(value);
+      try {
+        if (value.trim()) window.localStorage.setItem(reflectionKey, value);
+        else window.localStorage.removeItem(reflectionKey);
+      } catch {
+        /* quota or private mode — the text still works for this visit */
+      }
+    },
+    [reflectionKey],
+  );
 
   const saved = state.savedKnowledge.includes(item.id);
   const completed = state.knowledgeCompleted.includes(item.id);
@@ -106,6 +140,9 @@ export function KnowledgeReader({ item }: { item: KnowledgeItem }) {
               placeholder="A sentence is enough."
               className="mt-2 w-full resize-y rounded-[12px] border border-line-strong bg-surface p-3.5 text-[15.5px] leading-relaxed outline-none transition-colors placeholder:text-muted focus:border-ink"
             />
+            <p className="mt-2 text-[13px] text-muted" role="status">
+              {reflection.trim() ? "Saved on this device." : "\u00a0"}
+            </p>
           </section>
 
           <section className="mt-4 rounded-[18px] border border-line bg-surface p-6">

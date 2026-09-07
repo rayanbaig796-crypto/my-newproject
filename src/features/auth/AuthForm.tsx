@@ -67,7 +67,8 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
 
   return (
     <div className="grid min-h-dvh lg:grid-cols-2">
-      <div className="flex flex-col justify-center px-5 py-10 sm:px-10">
+      {/* id="main" is the target of the global skip link. */}
+      <main id="main" className="flex flex-col justify-center px-5 py-10 sm:px-10">
         <div className="mx-auto w-full max-w-sm">
           <Wordmark size={20} />
           <h1 className="mt-8 font-display text-[30px] font-semibold leading-tight">
@@ -131,7 +132,7 @@ export function AuthForm({ mode }: { mode: "signup" | "login" }) {
             <Link href="/app" className="rounded underline underline-offset-4">Continue without an account</Link>
           </p>
         </div>
-      </div>
+      </main>
 
       <aside className="hidden flex-col justify-center border-l border-line bg-paper-2 px-10 lg:flex">
         <div className="mx-auto max-w-sm">

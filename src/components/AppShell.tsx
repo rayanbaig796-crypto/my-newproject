@@ -91,7 +91,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   intentional {state.completions.length === 1 ? "session" : "sessions"}
                 </span>
               </p>
-              <p className="mt-0.5 text-[12.5px] text-muted">Time you decided on</p>
+              <p className="mt-0.5 text-[12.5px] text-muted">Time you chose</p>
             </div>
           </div>
         </div>

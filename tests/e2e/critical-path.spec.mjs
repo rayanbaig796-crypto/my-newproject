@@ -252,6 +252,30 @@ console.log("\nAssessment and plan generation");
     assert(filtered < all && filtered > 0, `search did not filter (${all} → ${filtered})`);
   });
 
+  await check("the reflection answer survives leaving the page", async () => {
+    // The UI promises this text stays on the device; that promise is testable.
+    await page.goto(`${BASE}/app/learn/k-boredom-useful`, { waitUntil: "networkidle" });
+    await page.waitForSelector("#reflection", { timeout: 15000 });
+    await page.locator("#reflection").fill("I usually reach straight for my phone.");
+    await page.waitForTimeout(400);
+    assert(await page.getByText("Saved on this device.").isVisible(), "no saved confirmation");
+
+    await page.goto(`${BASE}/app/learn`, { waitUntil: "networkidle" });
+    await page.goto(`${BASE}/app/learn/k-boredom-useful`, { waitUntil: "networkidle" });
+    await page.waitForSelector("#reflection", { timeout: 15000 });
+    await page.waitForTimeout(400);
+    const restored = await page.locator("#reflection").inputValue();
+    assert(restored === "I usually reach straight for my phone.", `lost the answer: ${restored}`);
+
+    // Clearing the field must clear the stored copy too.
+    await page.locator("#reflection").fill("");
+    await page.waitForTimeout(300);
+    const stored = await page.evaluate(() =>
+      window.localStorage.getItem("unrot.reflection.k-boredom-useful"),
+    );
+    assert(stored === null, "cleared answer was still stored");
+  });
+
   await check("opens an article and records the action", async () => {
     await page.goto(`${BASE}/app/learn`, { waitUntil: "networkidle" });
     await page.getByRole("tab", { name: "Browse" }).click();
@@ -327,6 +351,32 @@ console.log("\nAssessment and plan generation");
       const h1 = await page.locator("main h1").first().textContent();
       assert(expect.test(h1 ?? ""), `${href} → ${h1}`);
     }
+  });
+
+  await check("no link anywhere is dead", async () => {
+    // Fake buttons and dead navigation are explicitly out of scope for this
+    // product, so every internal href and in-page anchor is resolved for real.
+    const broken = [];
+    for (const route of ["/", "/privacy", "/safety", "/assessment", "/login", "/signup"]) {
+      await page.goto(`${BASE}${route}`, { waitUntil: "networkidle" });
+      const hrefs = await page.$$eval("a[href]", (as) =>
+        [...new Set(as.map((a) => a.getAttribute("href")))],
+      );
+
+      for (const href of hrefs) {
+        if (!href || href.startsWith("http") || href.startsWith("mailto")) continue;
+
+        if (href.startsWith("#")) {
+          const found = await page.evaluate((id) => !!document.getElementById(id), href.slice(1));
+          if (!found) broken.push(`${route} → ${href} (no such anchor)`);
+          continue;
+        }
+
+        const res = await page.request.get(`${BASE}${href.startsWith("/#") ? "/" : href.split("#")[0]}`);
+        if (res.status() >= 400) broken.push(`${route} → ${href} (${res.status()})`);
+      }
+    }
+    assert(broken.length === 0, `dead links:\n  ${broken.join("\n  ")}`);
   });
 
   await check("skip link is the first focusable element", async () => {

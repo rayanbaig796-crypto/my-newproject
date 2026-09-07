@@ -55,7 +55,8 @@ export function ProgressView() {
     return days;
   }, [state.completions, anchor]);
 
-  const maxDay = Math.max(1, ...week.map((d) => d.count));
+  // Headroom so one completion does not paint a full-height bar.
+  const maxDay = Math.max(3, ...week.map((d) => d.count));
 
   if (!hydrated) return <div className="p-6"><p className="text-sm text-muted">Loading…</p></div>;
 
@@ -118,7 +119,7 @@ export function ProgressView() {
         <>
           <section className="mt-7 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <Stat label="Intentional sessions" value={metrics.intentionalSessions} hint="Activities and resets you chose" />
-            <Stat label="Minutes redirected" value={metrics.minutes} hint="Time you decided the use of" />
+            <Stat label="Minutes redirected" value={metrics.minutes} hint="Time you chose how to use" />
             <Stat label="Knowledge completed" value={metrics.learning} hint={`of ${KNOWLEDGE.length} available`} />
             <Stat
               label="Days active this week"
