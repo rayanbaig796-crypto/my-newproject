@@ -1,0 +1,12 @@
+import { chromium } from "playwright-core";
+const url = process.argv[2], out = process.argv[3], w = +(process.argv[4]||1440), h = +(process.argv[5]||1000);
+const b = await chromium.launch({ executablePath: "/tmp/chrome/chromium", args: ["--no-sandbox","--disable-gpu","--disable-dev-shm-usage","--single-process"] });
+const p = await b.newPage({ viewport: { width: w, height: h } });
+const errs = [];
+p.on("console", m => m.type()==="error" && errs.push(m.text()));
+p.on("pageerror", e => errs.push("PAGEERROR "+e.message));
+await p.goto(url, { waitUntil: "networkidle", timeout: 60000 });
+await p.waitForTimeout(2600);
+await p.screenshot({ path: out, fullPage: process.argv[6]==="full" });
+console.log("console errors:", errs.length ? errs : "none");
+await b.close();
